@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout Seguro</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Biblioteca para gerar QR Code -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs/qrcode.min.js"></script>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+  <!-- Header -->
+  <header class="flex justify-between items-center p-4 bg-white shadow">
+    <img src="https://via.placeholder.com/120x40?text=LOGO" alt="Logo" class="h-10">
+    <a href="#" class="text-sm text-gray-600 hover:text-black">Precisa de ajuda?</a>
+  </header>
+
+  <!-- Main -->
+  <main class="max-w-4xl mx-auto p-6 grid md:grid-cols-3 gap-6">
+    
+    <!-- Checkout Form -->
+    <section class="md:col-span-2 bg-white rounded-2xl shadow p-6">
+      <h1 class="text-2xl font-bold mb-4">Finalizar Compra</h1>
+
+      <!-- Dados pessoais -->
+      <h2 class="text-lg font-semibold mb-2">Seus Dados</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+        <input type="text" placeholder="Nome completo" class="p-3 border rounded-lg w-full">
+        <input type="email" placeholder="E-mail" class="p-3 border rounded-lg w-full">
+        <input type="tel" placeholder="Telefone" class="p-3 border rounded-lg w-full">
+        <input type="text" placeholder="CPF" class="p-3 border rounded-lg w-full">
+      </div>
+
+      <!-- Escolha de pagamento -->
+      <h2 class="text-lg font-semibold mb-2">Método de Pagamento</h2>
+      <div class="flex gap-3 mb-6">
+        <button id="btnCartao" class="flex-1 p-3 border rounded-xl text-center font-semibold bg-blue-600 text-white">Cartão</button>
+        <button id="btnPix" class="flex-1 p-3 border rounded-xl text-center font-semibold bg-gray-200 hover:bg-gray-300">PIX</button>
+      </div>
+
+      <!-- Formulário Cartão -->
+      <div id="cartaoForm" class="block">
+        <div class="mb-6">
+          <label class="block mb-1 text-sm font-medium">Número do Cartão</label>
+          <input type="text" placeholder="0000 0000 0000 0000" class="p-3 border rounded-lg w-full">
+        </div>
+        <div class="grid grid-cols-3 gap-4 mb-6">
+          <input type="text" placeholder="MM/AA" class="p-3 border rounded-lg w-full">
+          <input type="text" placeholder="CVV" class="p-3 border rounded-lg w-full">
+          <input type="text" placeholder="Nome no cartão" class="p-3 border rounded-lg w-full">
+        </div>
+        <button class="w-full bg-blue-600 text-white p-4 rounded-xl font-semibold hover:bg-blue-700 transition">
+          Pagar com Cartão
+        </button>
+      </div>
+
+      <!-- Formulário PIX Dinâmico -->
+      <div id="pixForm" class="hidden">
+        <p class="mb-4 text-gray-700">Escaneie o QR Code abaixo para pagar com PIX:</p>
+        <div id="qrcode" class="flex justify-center mb-4"></div>
+        <div class="bg-gray-100 p-3 rounded-lg text-sm text-center break-all mb-4" id="pixCode"></div>
+        <button onclick="copiarCodigo()" class="w-full bg-green-600 text-white p-4 rounded-xl font-semibold hover:bg-green-700 transition">
+          Copiar Código PIX
+        </button>
+      </div>
+
+      <!-- Segurança -->
+      <p class="text-xs text-gray-500 mt-3 flex items-center gap-1">
+        🔒 Pagamento 100% seguro e criptografado
+      </p>
+    </section>
+
+    <!-- Resumo do pedido -->
+    <aside class="bg-white rounded-2xl shadow p-6">
+      <h2 class="text-xl font-bold mb-4">Resumo do Pedido</h2>
+      <ul class="mb-4 space-y-2">
+        <li class="flex justify-between">
+          <span>Produto X</span>
+          <span>R$ 25,00</span>
+        </li>
+        <li class="flex justify-between">
+          <span>Frete</span>
+          <span>R$ 0,00</span>
+        </li>
+      </ul>
+      <div class="flex justify-between font-bold text-lg border-t pt-2">
+        <span>Total</span>
+        <span id="valorTotal">R$ 25,00</span>
+      </div>
+    </aside>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="text-center text-xs text-gray-500 p-4">
+    © 2025 Sua Empresa — 
+    <a href="#" class="hover:underline">Política de Privacidade</a> • 
+    <a href="#" class="hover:underline">Termos de Uso</a>
+  </footer>
+
+  <!-- Script de alternância e geração PIX -->
+  <script>
+    const btnCartao = document.getElementById("btnCartao");
+    const btnPix = document.getElementById("btnPix");
+    const cartaoForm = document.getElementById("cartaoForm");
+    const pixForm = document.getElementById("pixForm");
+
+    // Dados para o PIX dinâmico
+    const chavePix = "chavepix@seudominio.com";
+    const nomeRecebedor = "Sua Empresa LTDA";
+    const cidade = "SAO PAULO";
+    const valor = "25,00"; // Pegue dinamicamente do resumo do pedido
+
+    // Gera payload PIX
+    function gerarPayloadPIX() {
+      return `00020126580014BR.GOV.BCB.PIX0136${chavePix}520400005303986540${valor}5802BR5913${nomeRecebedor}6009${cidade}62070503***6304`;
+    }
+
+    // Troca entre cartão e PIX
+    btnCartao.addEventListener("click", () => {
+      cartaoForm.classList.remove("hidden");
+      pixForm.classList.add("hidden");
+      btnCartao.classList.add("bg-blue-600","text-white");
+      btnCartao.classList.remove("bg-gray-200");
+      btnPix.classList.remove("bg-green-600","text-white");
+      btnPix.classList.add("bg-gray-200");
+    });
+
+    btnPix.addEventListener("click", () => {
+      cartaoForm.classList.add("hidden");
+      pixForm.classList.remove("hidden");
+      btnPix.classList.add("bg-green-600","text-white");
+      btnPix.classList.remove("bg-gray-200");
+      btnCartao.classList.remove("bg-blue-600","text-white");
+      btnCartao.classList.add("bg-gray-200");
+
+      // Gera QR Code do PIX
+      const payload = gerarPayloadPIX();
+      document.getElementById("pixCode").textContent = payload;
+      document.getElementById("qrcode").innerHTML = "";
+      new QRCode(document.getElementById("qrcode"), {
+        text: payload,
+        width: 200,
+        height: 200
+      });
+    });
+
+    // Copiar código PIX
+    function copiarCodigo() {
+      const codigo = document.getElementById("pixCode").textContent;
+      navigator.clipboard.writeText(codigo).then(() => {
+        alert("Código PIX copiado!");
+      });
+    }
+  </script>
+
+</body>
+</html>
